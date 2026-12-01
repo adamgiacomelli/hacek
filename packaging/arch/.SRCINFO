@@ -1,6 +1,6 @@
 pkgbase = hacek
 	pkgdesc = Hold a letter, get its accented variants: a press-and-hold accent menu for Wayland and X11
-	pkgver = 0.1.1
+	pkgver = 0.2.0
 	pkgrel = 1
 	url = https://github.com/adamgiacomelli/hacek
 	arch = x86_64
@@ -16,7 +16,7 @@ pkgbase = hacek
 	depends = ttf-font
 	depends = xkeyboard-config
 	options = !lto
-	source = hacek-0.1.1.tar.gz::https://github.com/adamgiacomelli/hacek/archive/refs/tags/v0.1.1.tar.gz
-	sha256sums = 658948ea49c9f9a0544aa9502b77e52627785208938e6e0be445a3535d867fa4
+	source = hacek-0.2.0.tar.gz::https://github.com/adamgiacomelli/hacek/archive/refs/tags/v0.2.0.tar.gz
+	sha256sums = dccfcd06639ed46c871a322e39c2dc314f0444dd97d0603618deb3b49cfef391
 
 pkgname = hacek

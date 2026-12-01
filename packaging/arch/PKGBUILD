@@ -1,6 +1,6 @@
 # Maintainer: Adam Giacomelli <8747447+adamgiacomelli@users.noreply.github.com>
 pkgname=hacek
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Hold a letter, get its accented variants: a press-and-hold accent menu for Wayland and X11'
 arch=(x86_64 aarch64)
@@ -10,7 +10,7 @@ depends=(cairo gcc-libs glib2 glibc libxkbcommon pango ttf-font xkeyboard-config
 makedepends=(cargo)
 options=(!lto)
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('658948ea49c9f9a0544aa9502b77e52627785208938e6e0be445a3535d867fa4')
+sha256sums=('dccfcd06639ed46c871a322e39c2dc314f0444dd97d0603618deb3b49cfef391')
 
 prepare() {
     cd "$pkgname-$pkgver"
