@@ -5,8 +5,8 @@ edition = "2021"
 license = "MIT"
 repository = "https://github.com/adamgiacomelli/hacek"
 readme = "README.md"
-description = "Hold a letter, get its accented variants: a press-and-hold accent menu for Wayland"
-keywords = ["wayland", "accents", "diacritics", "input-method", "keyboard"]
+description = "Hold a letter, get its accented variants (Wayland and X11)"
+keywords = ["wayland", "x11", "accents", "diacritics", "keyboard"]
 
 [dependencies]
 wayland-client = "0.31"
@@ -19,11 +19,19 @@ pangocairo = "0.22"
 pango = "0.22"
 cairo-rs = "0.22"
 rustix = { version = "1", features = ["event", "fs", "mm"] }
+x11rb = { version = "0.13", features = ["xinput", "xkb", "xtest", "randr", "shape"] }
+signal-hook = "0.3"
 
 [package.metadata.deb]
 maintainer = "Adam Giacomelli <8747447+adamgiacomelli@users.noreply.github.com>"
 section = "utils"
-depends = "$auto, xkb-data"
+# $auto leaves out libgcc-s1, which the binary links; xkb-data holds the layouts hacek reads.
+depends = "$auto, libgcc-s1, xkb-data"
+extended-description = """\
+Hold a letter and a small menu shows its accented variants, numbered: hold c, press 2, get ć. \
+It opens only on letters that have variants in your keyboard layouts, so other keys repeat as \
+usual. Works on Wayland compositors with input-method-v2 (Sway and other wlroots compositors) \
+and on X11."""
 assets = [
     ["target/release/hacek", "usr/bin/", "755"],
     ["README.md", "usr/share/doc/hacek/", "644"],

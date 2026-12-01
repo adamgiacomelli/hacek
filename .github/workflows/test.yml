@@ -8,10 +8,12 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
+    # The oldest system the .deb is for, so that the code keeps building there
+    container: debian:bookworm
     steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git gcc libc6-dev pkg-config libpango1.0-dev libcairo2-dev libxkbcommon-dev xkb-data
+      - run: curl --proto '=https' -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal && echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y libpango1.0-dev libcairo2-dev libxkbcommon-dev xkb-data
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo test --locked
   e2e:
     runs-on: ubuntu-24.04
@@ -24,3 +26,11 @@ jobs:
       - run: pacman -Syu --noconfirm --needed base-devel git rust pango cairo libxkbcommon xkeyboard-config sway swaybg foot pyside6 ttf-dejavu
       - uses: actions/checkout@v4
       - run: cargo test --locked --test e2e -- --ignored
+  e2e-x11:
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    timeout-minutes: 30
+    steps:
+      - run: pacman -Syu --noconfirm --needed base-devel git rust pango cairo libxkbcommon xkeyboard-config xorg-server-xvfb xterm python tk pyside6 python-gobject gtk3 ttf-dejavu && fc-cache -f
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --test e2e_x11 -- --ignored --test-threads 1

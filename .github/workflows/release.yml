@@ -11,27 +11,58 @@ on:
 permissions:
   contents: write
 jobs:
-  release:
+  deb:
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
+    # Built on the oldest supported system, so that the dependencies it records exist on all:
+    # Debian 12 and 13, Ubuntu 22.04 and later.
+    container: debian:bookworm
     env:
-      GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.ref_name }}
     steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git gcc libc6-dev pkg-config libpango1.0-dev libcairo2-dev libxkbcommon-dev xkb-data dpkg-dev
+      - run: curl --proto '=https' -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal && echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y libpango1.0-dev libcairo2-dev libxkbcommon-dev xkb-data dpkg-dev
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
       - name: Check that the tag matches the version
         run: grep -qx "version = \"${TAG#v}\"" Cargo.toml
       - run: cargo test --locked
       - run: cargo install cargo-deb --locked
       - run: cargo deb --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: target/debian/*.deb
+
+  try-deb:
+    needs: deb
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        system: ['debian:bookworm', 'debian:trixie', 'ubuntu:22.04', 'ubuntu:24.04']
+    container: ${{ matrix.system }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+      - run: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y ./hacek_*.deb xvfb
       - name: Try the package
         run: |
-          dpkg-deb --info target/debian/*.deb
-          sudo apt-get install -y ./target/debian/*.deb
           test "$(hacek --layout si --list | wc -l)" = 4
-      - run: gh release create "$TAG" --title "hacek $TAG" --generate-notes target/debian/*.deb
+          Xvfb :5 -nolisten tcp & sleep 2
+          DISPLAY=:5 hacek --layout si & sleep 2
+          kill -0 $! && kill $! && wait $!
+
+  release:
+    needs: try-deb
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+      - run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "hacek $TAG" --generate-notes hacek_*.deb
 
   arch:
     needs: release
@@ -42,7 +73,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - run: pacman -Syu --noconfirm --needed base-devel git github-cli pacman-contrib rust pango cairo libxkbcommon xkeyboard-config
+      - run: pacman -Syu --noconfirm --needed base-devel git github-cli pacman-contrib rust pango cairo libxkbcommon xkeyboard-config ttf-dejavu
       - uses: actions/checkout@v4
       - name: Build
         run: |

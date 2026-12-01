@@ -7,6 +7,7 @@ fn hacek(args: &[&str]) -> Output {
         .args(args)
         .env_remove("WAYLAND_DISPLAY")
         .env_remove("WAYLAND_SOCKET")
+        .env_remove("DISPLAY")
         .env("XDG_RUNTIME_DIR", "/nonexistent")
         .output()
         .unwrap()
@@ -53,14 +54,20 @@ fn nothing_to_list() {
 fn bad_options() {
     fails(&["--nope"], "unknown option --nope");
     fails(&["--layout"], "--layout needs a value");
-    fails(&["--layout", "no_such_layout", "--list"], "no such keyboard layout");
+    fails(
+        &["--layout", "no_such_layout", "--list"],
+        "no such keyboard layout",
+    );
     fails(&["--position", "moon"], "no such position: moon");
     fails(&["--delay", "soon"], "milliseconds");
+    fails(&["--backend", "mir"], "no such backend: mir");
     fails(&["--extra", "éè", "--list"], "e=éè");
     fails(&["--extra", "ab=éè", "--list"], "single letter");
 }
 
 #[test]
-fn no_compositor() {
-    fails(&[], "cannot connect to Wayland");
+fn no_display() {
+    fails(&[], "neither WAYLAND_DISPLAY nor DISPLAY");
+    fails(&["--backend", "wayland"], "cannot connect to Wayland");
+    fails(&["--backend", "x11"], "cannot connect to X11");
 }
