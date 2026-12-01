@@ -156,5 +156,3 @@ So:
   digit gets typed (`c2x`).
 - In one Wayland URL-bar regression run, a script printed `kill: (pid) - No such process`. It
   was never identified.
-- PKGBUILD's `pkgdesc`/`depends` already describe the X11-capable version, while `pkgver` is
-  still 0.1.1 until the next release.
